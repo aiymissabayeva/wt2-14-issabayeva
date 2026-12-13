@@ -1,2 +1,2 @@
-# wt2-assignment1-issabayeva
+# wt2-14-issabayeva
 Clinic Appointments - Web Technologies 2
