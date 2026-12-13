@@ -1,0 +1,13 @@
+{
+  "name": "wt2-14-issabayeva",
+  "version": "1.0.0",
+  "description": "Clinic Appointments - BMI Calculator",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "dependencies": {}
+}
