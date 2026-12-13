@@ -176,7 +176,6 @@ const server = http.createServer(async (req, res) => {
             ? allowedMethods[pathname]
             : null;
 
-        // 404 Not Found
         if (!allowed) {
             if (pathname.startsWith('/api/')) {
                 return sendJson(res, 404, {
@@ -189,7 +188,6 @@ const server = http.createServer(async (req, res) => {
             );
         }
 
-        // 405 Method Not Allowed
         if (!allowed.includes(method)) {
             res.setHeader('Allow', allowed.join(', '));
 
@@ -204,7 +202,6 @@ const server = http.createServer(async (req, res) => {
             );
         }
 
-        // GET /
         if (pathname === '/') {
             const html = await fs.readFile(
                 path.join(__dirname, 'public/index.html'),
@@ -214,7 +211,6 @@ const server = http.createServer(async (req, res) => {
             return sendHtml(res, 200, html);
         }
 
-        // GET /style.css
         if (pathname === '/style.css') {
             const css = await fs.readFile(
                 path.join(__dirname, 'public/style.css'),
@@ -228,7 +224,6 @@ const server = http.createServer(async (req, res) => {
             return res.end(css);
         }
 
-        // POST /calculate
         if (pathname === '/calculate') {
             const input = await readBody(req);
             const validation = validateInput(input);
@@ -248,7 +243,6 @@ const server = http.createServer(async (req, res) => {
             );
         }
 
-        // GET /api/calculate
         if (pathname === '/api/calculate') {
             const input = parseQuery(req);
             const validation = validateInput(input);
@@ -274,7 +268,6 @@ const server = http.createServer(async (req, res) => {
             });
         }
 
-        // GET /api/history
         if (pathname === '/api/history' && method === 'GET') {
             const rawLimit = url.searchParams.get('limit');
             const limit = rawLimit === null ? 20 : Number(rawLimit);
@@ -290,7 +283,6 @@ const server = http.createServer(async (req, res) => {
             return sendJson(res, 200, history);
         }
 
-        // DELETE /api/history
         if (pathname === '/api/history' && method === 'DELETE') {
             await clearHistory();
 
@@ -298,14 +290,12 @@ const server = http.createServer(async (req, res) => {
             return res.end();
         }
 
-        // GET /history
         if (pathname === '/history') {
             const history = await getHistory(10);
 
             return sendHtml(res, 200, renderHistory(history));
         }
 
-        // GET /about
         if (pathname === '/about') {
             return sendHtml(res, 200, renderPage('About', `
                 <p>Name: ${escapeHtml(STUDENT_NAME)}</p>
