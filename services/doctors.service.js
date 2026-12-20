@@ -1,3 +1,5 @@
+const { SPECIALTIES } = require('../lib/doctor-constants');
+
 const repository = require('../models/doctors.repository');
 const { randomUUID } = require('node:crypto');
 
@@ -9,8 +11,59 @@ function enqueueWrite(operation) {
     return task;
 }
 
-async function getAllDoctors() {
-    return repository.findAll();
+async function getAllDoctors(query = {}) {
+    const {
+        q = '',
+        specialty = '',
+        sort = 'fullName',
+        order = 'asc'
+    } = query;
+
+    const allowedSortFields = [
+        'fullName',
+        'experienceYears',
+        'slotMinutes'
+    ];
+
+    if (
+        typeof q !== 'string' ||
+        typeof specialty !== 'string' ||
+        !allowedSortFields.includes(sort) ||
+        !['asc', 'desc'].includes(order) ||
+        (specialty && !SPECIALTIES.includes(specialty))
+    ) {
+        const error = new Error('Invalid search, filter or sort parameters.');
+        error.code = 'INVALID_QUERY';
+        throw error;
+    }
+
+    let doctors = await repository.findAll();
+
+    if (q.trim()) {
+        const search = q.trim().toLowerCase();
+
+        doctors = doctors.filter(doctor =>
+            doctor.fullName.toLowerCase().includes(search) ||
+            doctor.specialty.toLowerCase().includes(search) ||
+            doctor.room.toLowerCase().includes(search)
+        );
+    }
+
+    if (specialty) {
+        doctors = doctors.filter(doctor =>
+            doctor.specialty === specialty
+        );
+    }
+
+    doctors.sort((a, b) => {
+        const comparison = sort === 'fullName'
+            ? a[sort].localeCompare(b[sort])
+            : a[sort] - b[sort];
+
+        return order === 'asc' ? comparison : -comparison;
+    });
+
+    return doctors;
 }
 
 async function getDoctorById(id) {

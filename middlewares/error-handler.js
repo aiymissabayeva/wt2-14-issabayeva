@@ -6,6 +6,10 @@ function errorHandler(err, req, res, next) {
     let status = err.status || 500;
     let details = err.details;
 
+    if (err.code === 'INVALID_QUERY') {
+        status = 400;
+    }
+
     if (err.code === 'ROOM_CONFLICT') {
         status = 409;
         details = { room: err.message };
