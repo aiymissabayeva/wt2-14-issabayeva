@@ -2,11 +2,13 @@ const doctorsService = require('../services/doctors.service');
 const { SPECIALTIES, WEEKDAYS } = require('../lib/doctor-constants');
 
 async function listDoctors(req, res) {
-    const doctors = await doctorsService.getAllDoctors();
+    const doctors = await doctorsService.getAllDoctors(req.query);
 
     res.render('doctors/list', {
         doctors,
-        msg: req.query.msg
+        msg: req.query.msg,
+        query: req.query,
+        specialties: SPECIALTIES
     });
 }
 

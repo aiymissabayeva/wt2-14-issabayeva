@@ -8,6 +8,62 @@
         <p class="success">Doctor deleted successfully.</p>
         <% } %>
 
+<form method="GET" action="/doctors">
+
+    <label for="q">Search</label>
+    <input type="text" id="q" name="q"
+           placeholder="Name, specialty or room"
+           value="<%= query.q || '' %>">
+
+    <label for="specialty">Specialty</label>
+    <select id="specialty" name="specialty">
+        <option value="">All specialties</option>
+
+        <% specialties.forEach(specialty => { %>
+            <option value="<%= specialty %>"
+                <%= query.specialty === specialty ? 'selected' : '' %>>
+                <%= specialty %>
+            </option>
+        <% }); %>
+    </select>
+
+    <label for="sort">Sort by</label>
+    <select id="sort" name="sort">
+        <option value="fullName"
+            <%= query.sort === 'fullName' ? 'selected' : '' %>>
+            Full Name
+        </option>
+
+        <option value="experienceYears"
+            <%= query.sort === 'experienceYears' ? 'selected' : '' %>>
+            Experience
+        </option>
+
+        <option value="slotMinutes"
+            <%= query.sort === 'slotMinutes' ? 'selected' : '' %>>
+            Appointment Duration
+        </option>
+    </select>
+
+    <label for="order">Order</label>
+    <select id="order" name="order">
+        <option value="asc"
+            <%= query.order === 'asc' ? 'selected' : '' %>>
+            Ascending
+        </option>
+
+        <option value="desc"
+            <%= query.order === 'desc' ? 'selected' : '' %>>
+            Descending
+        </option>
+    </select>
+
+    <button type="submit">Apply</button>
+    <a href="/doctors">Reset</a>
+
+</form>
+
+
     <p>Total doctors: <%= doctors.length %></p>
 
     <% if (doctors.length === 0) { %>
