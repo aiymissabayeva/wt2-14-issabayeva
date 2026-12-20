@@ -11,7 +11,7 @@ function showCalculator(req, res) {
 
 function calculate(req, res) {
     const isApi = req.baseUrl === '/api';
-    const input = isApi ? req.query : req.body;
+    const input = req.method === 'GET' ? req.query : req.body;
 
     const { ok, values, errors } = validateInput(input);
 

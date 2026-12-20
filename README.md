@@ -105,7 +105,7 @@ The application contains eight initial doctor records stored in `data/doctors.js
 | POST | /doctors/:id | Update doctor | 303, 400, 404, 409 |
 | POST | /doctors/:id/delete | Delete doctor | 303, 404 |
 | GET | /calculator | BMI calculator form | 200 |
-| POST | /calculator | Calculate BMI | 200, 400 |
+| GET | /calculator | BMI calculator form and calculation | 200, 400 |
 | GET | /about | Student and project information | 200 |
 
 ## JSON API
