@@ -1,0 +1,73 @@
+<%- include('../partials/header', {
+    title: doctor.id ? 'Edit Doctor' : 'Add Doctor'
+}) %>
+
+<section>
+    <h2><%= doctor.id ? 'Edit Doctor' : 'Add Doctor' %></h2>
+
+    <form method="POST"
+          action="<%= doctor.id ? '/doctors/' + doctor.id : '/doctors' %>">
+
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" name="fullName"
+               value="<%= doctor.fullName ?? '' %>"
+               minlength="2" maxlength="100" required>
+        <p class="error"><%= errors.fullName || '' %></p>
+
+        <label for="specialty">Specialty</label>
+        <select id="specialty" name="specialty" required>
+            <option value="">Select specialty</option>
+
+            <% specialties.forEach(specialty => { %>
+                <option value="<%= specialty %>"
+                    <%= doctor.specialty === specialty ? 'selected' : '' %>>
+                    <%= specialty %>
+                </option>
+            <% }); %>
+        </select>
+        <p class="error"><%= errors.specialty || '' %></p>
+
+        <label for="experienceYears">Experience (years)</label>
+        <input type="number" id="experienceYears"
+               name="experienceYears"
+               value="<%= doctor.experienceYears ?? '' %>"
+               min="0" max="60" step="1" required>
+        <p class="error"><%= errors.experienceYears || '' %></p>
+
+        <label for="room">Room</label>
+        <input type="text" id="room" name="room"
+               value="<%= doctor.room ?? '' %>"
+               maxlength="20" required>
+        <p class="error"><%= errors.room || '' %></p>
+
+        <fieldset>
+            <legend>Working Days</legend>
+
+            <% weekdays.forEach(day => { %>
+                <label>
+                    <input type="checkbox" name="workingDays"
+                           value="<%= day %>"
+                           <%= [].concat(doctor.workingDays || []).includes(day)
+                               ? 'checked' : '' %>>
+                    <%= day %>
+                </label>
+            <% }); %>
+
+            <p class="error"><%= errors.workingDays || '' %></p>
+        </fieldset>
+
+        <label for="slotMinutes">Appointment Duration (minutes)</label>
+        <input type="number" id="slotMinutes" name="slotMinutes"
+               value="<%= doctor.slotMinutes ?? '' %>"
+               min="10" max="60" step="1" required>
+        <p class="error"><%= errors.slotMinutes || '' %></p>
+
+        <button type="submit">
+            <%= doctor.id ? 'Save Changes' : 'Add Doctor' %>
+        </button>
+
+        <a href="/doctors">Cancel</a>
+    </form>
+</section>
+
+<%- include('../partials/footer') %>
