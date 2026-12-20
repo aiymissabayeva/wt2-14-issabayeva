@@ -3,6 +3,11 @@
 <section>
     <h2>Our Doctors</h2>
 
+    <a href="/doctors/new">+ Add Doctor</a>
+    <% if (msg === 'deleted') { %>
+        <p class="success">Doctor deleted successfully.</p>
+        <% } %>
+
     <p>Total doctors: <%= doctors.length %></p>
 
     <% if (doctors.length === 0) { %>
