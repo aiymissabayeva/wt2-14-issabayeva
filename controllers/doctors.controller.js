@@ -4,6 +4,10 @@ const { SPECIALTIES, WEEKDAYS } = require('../lib/doctor-constants');
 async function listDoctors(req, res) {
     const doctors = await doctorsService.getAllDoctors(req.query);
 
+    if (req.baseUrl === '/api') {
+        return res.json(doctors);
+    }
+
     res.render('doctors/list', {
         doctors,
         msg: req.query.msg,
@@ -13,6 +17,10 @@ async function listDoctors(req, res) {
 }
 
 function showDoctor(req, res) {
+    if (req.baseUrl === '/api') {
+        return res.json(req.item);
+    }
+
     res.render('doctors/show', {
         doctor: req.item,
         msg: req.query.msg

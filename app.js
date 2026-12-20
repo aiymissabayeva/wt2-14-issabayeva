@@ -1,8 +1,11 @@
 const express = require('express');
 const path = require('path');
+const apiRouter = require('./routes/api.routes');
 
 const pagesRouter = require('./routes/pages.routes');
 const doctorsRouter = require('./routes/doctors.routes');
+
+app.use('/api', apiRouter);
 
 const logger = require('./middlewares/logger');
 const notFound = require('./middlewares/not-found');
