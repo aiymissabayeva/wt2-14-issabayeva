@@ -1,0 +1,122 @@
+[
+  {
+    "id": "cf48610e-d69c-4001-918e-d1d1fc25dd35",
+    "fullName": "Aiym Issabayeva",
+    "specialty": "General Practice",
+    "experienceYears": 5,
+    "room": "101",
+    "workingDays": [
+      "Monday",
+      "Wednesday",
+      "Friday"
+    ],
+    "slotMinutes": 20,
+    "createdAt": "2026-12-20T18:22:57.283Z",
+    "updatedAt": "2026-12-20T18:22:57.283Z"
+  },
+  {
+    "id": "d54ceba3-6726-4e6f-9e28-21a4d46d3177",
+    "fullName": "Aruzhan Sadykova",
+    "specialty": "Cardiology",
+    "experienceYears": 12,
+    "room": "102",
+    "workingDays": [
+      "Monday",
+      "Tuesday",
+      "Thursday"
+    ],
+    "slotMinutes": 30,
+    "createdAt": "2026-12-20T18:22:57.283Z",
+    "updatedAt": "2026-12-20T18:22:57.283Z"
+  },
+  {
+    "id": "14eb7d14-8603-4aef-9e00-9c7082bde5ae",
+    "fullName": "Daniyar Akhmetov",
+    "specialty": "Neurology",
+    "experienceYears": 15,
+    "room": "103",
+    "workingDays": [
+      "Tuesday",
+      "Wednesday",
+      "Friday"
+    ],
+    "slotMinutes": 40,
+    "createdAt": "2026-12-20T18:22:57.283Z",
+    "updatedAt": "2026-12-20T18:22:57.283Z"
+  },
+  {
+    "id": "e3c63dd7-23b6-41af-aa98-20a6731b26a5",
+    "fullName": "Aigerim Omarova",
+    "specialty": "Pediatrics",
+    "experienceYears": 8,
+    "room": "104",
+    "workingDays": [
+      "Monday",
+      "Thursday",
+      "Saturday"
+    ],
+    "slotMinutes": 25,
+    "createdAt": "2026-12-20T18:22:57.283Z",
+    "updatedAt": "2026-12-20T18:22:57.283Z"
+  },
+  {
+    "id": "f57ad822-b55c-4c5c-967c-36692b5ce6bb",
+    "fullName": "Miras Nurgaliyev",
+    "specialty": "Dermatology",
+    "experienceYears": 7,
+    "room": "105",
+    "workingDays": [
+      "Wednesday",
+      "Thursday",
+      "Friday"
+    ],
+    "slotMinutes": 20,
+    "createdAt": "2026-12-20T18:22:57.283Z",
+    "updatedAt": "2026-12-20T18:22:57.283Z"
+  },
+  {
+    "id": "65860fbf-ad94-4dcc-a8b4-5d240a371251",
+    "fullName": "Dana Karimova",
+    "specialty": "Dentistry",
+    "experienceYears": 10,
+    "room": "106",
+    "workingDays": [
+      "Monday",
+      "Tuesday",
+      "Saturday"
+    ],
+    "slotMinutes": 45,
+    "createdAt": "2026-12-20T18:22:57.283Z",
+    "updatedAt": "2026-12-20T18:22:57.283Z"
+  },
+  {
+    "id": "28f4c420-bb29-42de-869c-10688ae3751e",
+    "fullName": "Alikhan Bekov",
+    "specialty": "Ophthalmology",
+    "experienceYears": 18,
+    "room": "107",
+    "workingDays": [
+      "Tuesday",
+      "Thursday",
+      "Friday"
+    ],
+    "slotMinutes": 30,
+    "createdAt": "2026-12-20T18:22:57.283Z",
+    "updatedAt": "2026-12-20T18:22:57.283Z"
+  },
+  {
+    "id": "83b9ee6e-11a6-4daa-825b-da3bf9acbbe7",
+    "fullName": "Madina Tulegenova",
+    "specialty": "Endocrinology",
+    "experienceYears": 6,
+    "room": "108",
+    "workingDays": [
+      "Monday",
+      "Wednesday",
+      "Saturday"
+    ],
+    "slotMinutes": 30,
+    "createdAt": "2026-12-20T18:22:57.283Z",
+    "updatedAt": "2026-12-20T18:22:57.283Z"
+  }
+]
