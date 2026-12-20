@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path')
 const pagesRouter = require('./routes/pages.routes');
+const doctorsRouter = require('./routes/doctors.routes');
 const app = express();
 
 app.set('view engine', 'ejs');
@@ -13,5 +14,6 @@ app.use(express.static(path.join(__dirname, 'public'),{
 }));
 
 app.use('/', pagesRouter);
+app.use('/doctors', doctorsRouter);
 
 module.exports = app;

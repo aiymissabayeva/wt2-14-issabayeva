@@ -1,0 +1,39 @@
+<%- include('../partials/header', { title: 'Doctors' }) %>
+
+<section>
+    <h2>Our Doctors</h2>
+
+    <p>Total doctors: <%= doctors.length %></p>
+
+    <% if (doctors.length === 0) { %>
+        <p>No doctors found.</p>
+    <% } else { %>
+        <table>
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Specialty</th>
+                    <th>Experience</th>
+                    <th>Room</th>
+                    <th>Working Days</th>
+                    <th>Appointment Duration</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <% doctors.forEach(doctor => { %>
+                    <tr>
+                        <td><%= doctor.fullName %></td>
+                        <td><%= doctor.specialty %></td>
+                        <td><%= doctor.experienceYears %> years</td>
+                        <td><%= doctor.room %></td>
+                        <td><%= doctor.workingDays.join(', ') %></td>
+                        <td><%= doctor.slotMinutes %> min</td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    <% } %>
+</section>
+
+<%- include('../partials/footer') %>
