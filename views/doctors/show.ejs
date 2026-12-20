@@ -4,11 +4,11 @@
     <h2><%= doctor.fullName %></h2>
 
     <% if (msg === 'created') { %>
-    <p class="success">Doctor created successfully.</p>
+        <p class="success">Doctor created successfully.</p>
     <% } %>
-    
+
     <% if (msg === 'updated') { %>
-    <p class="success">Doctor updated successfully.</p>
+        <p class="success">Doctor updated successfully.</p>
     <% } %>
 
     <p>
@@ -45,14 +45,20 @@
         <strong>Updated At:</strong>
         <%= doctor.updatedAt %>
     </p>
-    
-    <a href="/doctors/<%= doctor.id %>/edit">
-    Edit Doctor
-</a>
 
-<form method="POST" action="/doctors/<%= doctor.id %>/delete" onsubmit="return confirm('Are you sure you want to delete this doctor?')">
-    <button type="submit">Delete Doctor</button>
-</form>
+    <a href="/doctors/<%= doctor.id %>/edit" class="button">
+        Edit Doctor
+    </a>
+
+    <form method="POST"
+          action="/doctors/<%= doctor.id %>/delete"
+          onsubmit="return confirm('Are you sure you want to delete this doctor?')">
+
+        <button type="submit" class="danger">
+            Delete Doctor
+        </button>
+
+    </form>
 
     <a href="/doctors">Back to Doctors</a>
 </section>
