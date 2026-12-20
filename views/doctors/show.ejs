@@ -1,0 +1,44 @@
+<%- include('../partials/header', { title: 'Doctor Details' }) %>
+
+<section>
+    <h2><%= doctor.fullName %></h2>
+
+    <p>
+        <strong>Specialty:</strong>
+        <%= doctor.specialty %>
+    </p>
+
+    <p>
+        <strong>Experience:</strong>
+        <%= doctor.experienceYears %> years
+    </p>
+
+    <p>
+        <strong>Room:</strong>
+        <%= doctor.room %>
+    </p>
+
+    <p>
+        <strong>Working Days:</strong>
+        <%= doctor.workingDays.join(', ') %>
+    </p>
+
+    <p>
+        <strong>Appointment Duration:</strong>
+        <%= doctor.slotMinutes %> minutes
+    </p>
+
+    <p>
+        <strong>Created At:</strong>
+        <%= doctor.createdAt %>
+    </p>
+
+    <p>
+        <strong>Updated At:</strong>
+        <%= doctor.updatedAt %>
+    </p>
+
+    <a href="/doctors">Back to Doctors</a>
+</section>
+
+<%- include('../partials/footer') %>

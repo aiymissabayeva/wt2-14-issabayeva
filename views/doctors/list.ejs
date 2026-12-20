@@ -23,7 +23,11 @@
             <tbody>
                 <% doctors.forEach(doctor => { %>
                     <tr>
-                        <td><%= doctor.fullName %></td>
+                        <td>
+                            <a href="/doctors/<%= doctor.id %>">
+                                <%= doctor.fullName %>
+                            </a>
+                        </td>
                         <td><%= doctor.specialty %></td>
                         <td><%= doctor.experienceYears %> years</td>
                         <td><%= doctor.room %></td>
