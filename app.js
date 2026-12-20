@@ -4,6 +4,7 @@ const path = require('path');
 const pagesRouter = require('./routes/pages.routes');
 const doctorsRouter = require('./routes/doctors.routes');
 const apiRouter = require('./routes/api.routes');
+const calculatorRouter = require('./routes/calculator.routes');
 
 const logger = require('./middlewares/logger');
 const notFound = require('./middlewares/not-found');
@@ -25,6 +26,7 @@ app.use(logger);
 
 app.use('/', pagesRouter);
 app.use('/doctors', doctorsRouter);
+app.use('/calculator', calculatorRouter);
 app.use('/api', apiRouter);
 
 app.use(notFound);
