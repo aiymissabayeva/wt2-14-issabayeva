@@ -32,8 +32,12 @@ CREATE TABLE IF NOT EXISTS patients (
         CHECK (char_length(trim(full_name)) >= 2),
     email VARCHAR(255) NOT NULL UNIQUE,
     phone VARCHAR(20) NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    last_booked_at TIMESTAMPTZ
 );
+
+ALTER TABLE patients
+ADD COLUMN IF NOT EXISTS last_booked_at TIMESTAMPTZ;
 
 CREATE TABLE IF NOT EXISTS appointments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
