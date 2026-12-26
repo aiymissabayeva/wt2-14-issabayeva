@@ -16,7 +16,9 @@ async function findAll({
     q = '',
     specialty = '',
     sort = 'fullName',
-    order = 'asc'
+    order = 'asc',
+    page,
+    limit
 } = {}) {
 
     const sortColumns = {
@@ -31,17 +33,49 @@ async function findAll({
 
     const sortOrder = order === 'desc' ? 'DESC' : 'ASC';
 
-    const result = await pool.query(`
-        SELECT ${COLUMNS}
-        FROM doctors
+    const where = `
         WHERE (
             strpos(lower(full_name), lower($1)) > 0
             OR strpos(lower(specialty), lower($1)) > 0
             OR strpos(lower(room), lower($1)) > 0
         )
         AND ($2 = '' OR specialty = $2)
+    `;
+
+    const values = [q, specialty];
+
+    let sql = `
+        SELECT ${COLUMNS}
+        FROM doctors
+        ${where}
         ORDER BY ${sortColumn} ${sortOrder}, id ASC
-    `, [q, specialty]);
+    `;
+
+    if (page !== undefined && limit !== undefined) {
+        const offset = (page - 1) * limit;
+
+        sql += ' LIMIT $3 OFFSET $4';
+        values.push(limit, offset);
+
+        const result = await pool.query(sql, values);
+
+        const countResult = await pool.query(`
+            SELECT COUNT(*) AS total
+            FROM doctors
+            ${where}
+        `, [q, specialty]);
+
+        return {
+            data: result.rows,
+            meta: {
+                page,
+                limit,
+                total: Number(countResult.rows[0].total)
+            }
+        };
+    }
+
+    const result = await pool.query(sql, values);
 
     return result.rows;
 }
@@ -115,9 +149,44 @@ async function remove(id) {
     return result.rows[0] || null;
 }
 
+async function findByIdWithAppointments(id) {
+    const result = await pool.query(`
+        SELECT
+            d.id,
+            d.full_name AS "fullName",
+            d.specialty,
+            d.experience_years AS "experienceYears",
+            d.room,
+            d.working_days AS "workingDays",
+            d.slot_minutes AS "slotMinutes",
+            d.created_at AS "createdAt",
+            d.updated_at AS "updatedAt",
+            COALESCE(
+                json_agg(
+                    json_build_object(
+                        'id', a.id,
+                        'patientId', p.id,
+                        'patientName', p.full_name,
+                        'startsAt', a.starts_at,
+                        'status', a.status
+                    ) ORDER BY a.starts_at
+                ) FILTER (WHERE a.id IS NOT NULL),
+                '[]'::json
+            ) AS appointments
+        FROM doctors d
+        LEFT JOIN appointments a ON d.id = a.doctor_id
+        LEFT JOIN patients p ON a.patient_id = p.id
+        WHERE d.id = $1
+        GROUP BY d.id
+    `, [id]);
+
+    return result.rows[0] || null;
+}
+
 module.exports = {
     findAll,
     findById,
+    findByIdWithAppointments,
     create,
     update,
     remove
