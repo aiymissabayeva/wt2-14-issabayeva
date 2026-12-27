@@ -1,22 +1,14 @@
 const { SPECIALTIES } = require('../lib/doctor-constants');
-
 const repository = require('../models/doctors.repository');
-const { randomUUID } = require('node:crypto');
 
-let writeQueue = Promise.resolve();
-
-function enqueueWrite(operation) {
-    const task = writeQueue.then(operation);
-    writeQueue = task.catch(() => {});
-    return task;
-}
-
-async function getAllDoctors(query = {}) {
+async function getAllDoctors(query = {}, paginated = false) {
     const {
         q = '',
         specialty = '',
         sort = 'fullName',
-        order = 'asc'
+        order = 'asc',
+        page = '1',
+        limit = '10'
     } = query;
 
     const allowedSortFields = [
@@ -37,125 +29,78 @@ async function getAllDoctors(query = {}) {
         throw error;
     }
 
-    let doctors = await repository.findAll();
+    const options = {
+        q: q.trim(),
+        specialty,
+        sort,
+        order
+    };
 
-    if (q.trim()) {
-        const search = q.trim().toLowerCase();
+    if (paginated) {
+        const pageNumber = Number(page);
+        const limitNumber = Number(limit);
 
-        doctors = doctors.filter(doctor =>
-            doctor.fullName.toLowerCase().includes(search) ||
-            doctor.specialty.toLowerCase().includes(search) ||
-            doctor.room.toLowerCase().includes(search)
-        );
+        if (
+            typeof page !== 'string' ||
+            typeof limit !== 'string' ||
+            !/^\d+$/.test(page) ||
+            !/^\d+$/.test(limit) ||
+            !Number.isSafeInteger(pageNumber) ||
+            pageNumber < 1 ||
+            !Number.isSafeInteger(limitNumber) ||
+            limitNumber < 1 ||
+            limitNumber > 50 ||
+            !Number.isSafeInteger((pageNumber - 1) * limitNumber)
+        ) {
+            const error = new Error('Invalid page or limit.');
+            error.code = 'INVALID_QUERY';
+            throw error;
+        }
+
+        options.page = pageNumber;
+        options.limit = limitNumber;
     }
 
-    if (specialty) {
-        doctors = doctors.filter(doctor =>
-            doctor.specialty === specialty
-        );
-    }
-
-    doctors.sort((a, b) => {
-        const comparison = sort === 'fullName'
-            ? a[sort].localeCompare(b[sort])
-            : a[sort] - b[sort];
-
-        return order === 'asc' ? comparison : -comparison;
-    });
-
-    return doctors;
+    return repository.findAll(options);
 }
 
 async function getDoctorById(id) {
     return repository.findById(id);
 }
 
-function checkUniqueRoom(doctors, room, excludedId = null) {
-    const existingDoctor = doctors.find(doctor =>
-        doctor.room.trim().toLowerCase() === room.trim().toLowerCase() &&
-        doctor.id !== excludedId
-    );
-
-    if (existingDoctor) {
-        const error = new Error('This room is already assigned to another doctor.');
-        error.code = 'ROOM_CONFLICT';
-        throw error;
-    }
-}
-
 async function createDoctor(input) {
-    return enqueueWrite(async () => {
-        const doctors = await repository.findAll();
-
-        checkUniqueRoom(doctors, input.room);
-
-        const now = new Date().toISOString();
-
-        const doctor = {
-            ...input,
-            id: randomUUID(),
-            createdAt: now,
-            updatedAt: now
-        };
-
-        doctors.push(doctor);
-
-        await repository.saveAll(doctors);
-
-        return doctor;
-    });
+    return repository.create(input);
 }
+
 async function updateDoctor(id, input) {
-    return enqueueWrite(async () => {
-        const doctors = await repository.findAll();
-
-        const index = doctors.findIndex(doctor => doctor.id === id);
-
-        if (index === -1) {
-            return null;
-        }
-
-        checkUniqueRoom(doctors, input.room, id);
-
-        const updatedDoctor = {
-            ...doctors[index],
-            ...input,
-            id: doctors[index].id,
-            createdAt: doctors[index].createdAt,
-            updatedAt: new Date().toISOString()
-        };
-
-        doctors[index] = updatedDoctor;
-
-        await repository.saveAll(doctors);
-
-        return updatedDoctor;
-    });
+    return repository.update(id, input);
 }
 
 async function deleteDoctor(id) {
-    return enqueueWrite(async () => {
-        const doctors = await repository.findAll();
+    return repository.remove(id);
+}
 
-        const index = doctors.findIndex(doctor => doctor.id === id);
+async function getDoctorWithAppointments(id) {
+    return repository.findByIdWithAppointments(id);
+}
 
-        if (index === -1) {
-            return null;
-        }
+async function getDoctorAppointments(id) {
+    const doctor = await repository.findByIdWithAppointments(id);
 
-        const deletedDoctor = doctors[index];
+    if (!doctor) {
+        const error = new Error('Doctor not found.');
+        error.status = 404;
+        throw error;
+    }
 
-        doctors.splice(index, 1);
-
-        await repository.saveAll(doctors);
-
-        return deletedDoctor;
-    });
+    return doctor.appointments;
 }
 
 module.exports = {
     getAllDoctors,
     getDoctorById,
+    getDoctorWithAppointments,
+    getDoctorAppointments,
     createDoctor,
     updateDoctor,
     deleteDoctor

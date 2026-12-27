@@ -1,26 +1,22 @@
 # AI Usage
 
-## Assignment 1
+During Assignment 3, I used ChatGPT as a learning and development assistant.
 
-I used ChatGPT for coding assistance, explanations and debugging.
+AI assistance was used for:
 
-I configured the project, reviewed the code, tested the application and managed the GitHub repository.
+- Understanding PostgreSQL, transactions and database relationships.
+- Explaining unfamiliar technical terms and SQL commands.
+- Getting guidance on implementation and code examples.
+- Debugging errors and understanding their causes.
+- Generating a Postman Collection with automatic tests.
+- Organizing the README documentation.
 
-## Assignment 2
+## My Personal Contribution
 
-### How AI Was Used
+I configured PostgreSQL, created the database, integrated the application with PostgreSQL and implemented the required functionality with guidance.
 
-I used ChatGPT to:
+I imported the Postman Collection, configured the environment and tested the endpoints myself. I also checked database records, transaction rollback, external API responses and error handling.
 
-- Understand Express, MVC architecture and middleware.
-- Plan the project structure and implementation steps.
-- Explain code examples for routes, controllers, services and repositories.
-- Improve the EJS templates and CSS styles.
-- Debug errors and prepare manual testing commands.
-- Prepare project documentation.
+I reviewed the suggested code and applied the necessary changes to my project.
 
-### My Contribution
-
-I configured the development environment, worked on the application implementation with AI assistance, reviewed and integrated the suggested code, and tested the application locally.
-
-I also checked the application in the browser, performed the XSS security test, prepared screenshots and managed Git commits and branches.
+I managed the Git repository, commits and project files.
