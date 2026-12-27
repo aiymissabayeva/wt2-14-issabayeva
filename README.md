@@ -1,242 +1,160 @@
-
-# Clinic Appointments — Assignment 2
+# Assignment 3 - Clinic Appointments
 
 **Student:** Aiym Issabayeva  
+**Group:** SE-2524  
 **Student ID:** 253168  
 **Variant:** 14 - Clinic Appointments
 
-## Description
+## Project Description
 
-A web application for managing doctor profiles, built with Express 5 and EJS.
+This project is a continuation of Assignment 2. It is a clinic appointment management system built with Node.js, Express, EJS and PostgreSQL.
 
-The application supports creating, viewing, updating and deleting doctors, searching, filtering and sorting records, and accessing data through a JSON API.
-
-The BMI calculator from Assignment 1 is also integrated into the application.
+The main improvements in Assignment 3 are PostgreSQL integration, REST API, database transactions, SQL reports and external API integration.
 
 ## Technologies
 
-- Node.js 24
-- Express 5
+- Node.js
+- Express.js
 - EJS
-- HTML and CSS
-- JSON file storage
-- Git and GitHub
+- PostgreSQL
+- pg
+- dotenv
+- Postman
+- openFDA API
 
-## How to Run
+## Installation
 
-Requirements: Node.js 24 and npm.
+1. Clone the repository.
+2. Run `npm install`.
+3. Create a PostgreSQL database named `clinic_appointments`.
+4. Create a `.env` file using `.env.example` and enter your database credentials.
+5. Run `npm run db:setup`.
+6. Run `npm start`.
 
-```bash
-npm install
-npm start
+The application is available at http://localhost:3000.
+
+## Database
+
+The database contains three tables:
+
+- doctors - stores doctor information.
+- patients - stores patient information.
+- appointments - connects doctors and patients.
+
+One doctor can have many appointments, and one patient can have many appointments. Doctors and patients have a many-to-many relationship through the appointments table.
+
+UUID is used for primary keys. Foreign keys, CHECK constraints, UNIQUE constraints and indexes are used to maintain data integrity.
+
+ON DELETE RESTRICT prevents deleting doctors or patients who have related appointments.
+
+The seed data contains 10 doctors, 5 patients and 8 appointments.
+
+## ER Diagram
+
+![ER Diagram](docs/erd.png)
+
+## Database Connection
+
+The project uses the pg library because it allows direct SQL queries and transaction management.
+
+A single connection pool is used. Parameterized queries protect the application from SQL injection. The pool is closed when the server shuts down.
+
+Database credentials are stored in the `.env` file.
+
+## REST API
+
+- GET /api/doctors – get all doctors with search, filtering, sorting and pagination.
+- GET /api/doctors/:id - get a doctor with appointments.
+- POST /api/doctors - create a doctor.
+- PUT /api/doctors/:id - update a doctor.
+- DELETE /api/doctors/:id - delete a doctor.
+- GET /api/doctors/:id/appointments - get doctor appointments.
+- POST /api/doctors/:id/appointments - book an appointment.
+- GET /api/reports/doctor-statistics - get appointment statistics.
+- GET /api/external/drugs?q=ibuprofen - search for medicine information.
+
+Pagination uses the page and limit parameters. The maximum limit is 50.
+
+The application handles validation errors, missing records, duplicate values and database constraint violations.
+
+## Transaction
+
+Appointment booking uses a database transaction.
+
+The transaction inserts a new appointment and updates the patient's last_booked_at field.
+
+BEGIN starts the transaction, COMMIT saves both changes, and ROLLBACK cancels the changes if an error occurs.
+
+Rollback was tested by causing the second database operation to fail and checking that the appointment was not saved.
+
+## SQL Report
+
+The doctor statistics report uses LEFT JOIN, GROUP BY and COUNT to calculate the total number of appointments and their statuses.
+
+Doctors without appointments are also included.
+
+The main SQL query is:
+
+```sql
+SELECT d.id, d.full_name, d.specialty,
+       COUNT(a.id) AS total_appointments,
+       COUNT(a.id) FILTER (
+           WHERE a.status = 'completed'
+       ) AS completed,
+       COUNT(a.id) FILTER (
+           WHERE a.status = 'scheduled'
+       ) AS scheduled,
+       COUNT(a.id) FILTER (
+           WHERE a.status = 'cancelled'
+       ) AS cancelled
+FROM doctors d
+LEFT JOIN appointments a ON d.id = a.doctor_id
+GROUP BY d.id, d.full_name, d.specialty;
 ```
 
-Open http://localhost:3000 in your browser.
+The report also supports optional from and to date filters. The actual repository query applies these filters in the JOIN condition.
 
-The default port is 3000. It can be changed using the PORT environment variable.
+## External API
 
-For development mode:
+The project uses the openFDA Drug Label API to retrieve medicine information.
 
-```bash
-npm run dev
-```
+The external API is called from the server using fetch with a 5-second timeout.
 
-## Project Structure
+The returned information includes the generic name, brand name, manufacturer, route, product type, matching labels, route count and source.
 
-```text
-wt2-14-issabayeva/
-├── app.js
-├── server.js
-├── routes/
-├── controllers/
-├── services/
-├── models/
-├── middlewares/
-├── views/
-│   ├── partials/
-│   └── doctors/
-├── public/
-├── lib/
-├── data/
-├── scripts/
-├── screenshots/
-└── package.json
-```
+Route count is calculated on the server.
 
-## Architecture
+Successful responses are cached for 10 minutes using a Map.
 
-The application follows the MVC architecture with an additional service layer.
-
-- Routes define endpoints and connect middleware with controllers.
-- Controllers handle requests and responses.
-- Services contain business logic.
-- Models manage access to JSON data.
-- Views generate HTML pages using EJS.
-- Middleware handles logging, validation, resource loading and errors.
-
-The Express application is configured in `app.js`, while `server.js` starts the HTTP server.
-
-## Doctor Resource
-
-| Field | Type | Validation |
-|---|---|---|
-| id | UUID | Automatically generated |
-| fullName | String | 2–100 characters |
-| specialty | Enum | Allowed medical specialties |
-| experienceYears | Integer | 0–60 |
-| room | String | 1–20 characters |
-| workingDays | Array | Allowed weekdays |
-| slotMinutes | Integer | 10–60 |
-| createdAt | ISO date string | Automatically generated |
-| updatedAt | ISO date string | Updated automatically |
-
-The application contains eight initial doctor records stored in `data/doctors.json`.
-
-## Web Endpoints
-
-| Method | Path | Description | Status |
-|---|---|---|---|
-| GET | / | Home page | 200 |
-| GET | /doctors | Doctor list | 200, 400 |
-| GET | /doctors/new | Create doctor form | 200 |
-| POST | /doctors | Create doctor | 303, 400, 409 |
-| GET | /doctors/:id | Doctor details | 200, 404 |
-| GET | /doctors/:id/edit | Edit doctor form | 200, 404 |
-| POST | /doctors/:id | Update doctor | 303, 400, 404, 409 |
-| POST | /doctors/:id/delete | Delete doctor | 303, 404 |
-| GET | /calculator | BMI calculator form | 200 |
-| GET | /calculator | BMI calculator form and calculation | 200, 400 |
-| GET | /about | Student and project information | 200 |
-
-## JSON API
-
-| Method | Path | Description | Status |
-|---|---|---|---|
-| GET | /api/doctors | Get doctors | 200, 400 |
-| GET | /api/doctors/:id | Get a doctor by ID | 200, 404 |
-| GET | /api/calculate | Calculate BMI | 200, 400 |
-
-The HTML pages and JSON API reuse the same controller and business logic.
-
-## Search, Filter and Sort
-
-The doctor list and JSON API support the following query parameters:
-
-| Parameter | Description |
-|---|---|
-| q | Case-insensitive search by name, specialty or room |
-| specialty | Filter by medical specialty |
-| sort | fullName, experienceYears or slotMinutes |
-| order | asc or desc |
+Medicine information is available on the Prescription page and through API enrichment.
 
 Example:
 
-```text
-/api/doctors?q=a&specialty=Cardiology&sort=experienceYears&order=desc
-```
+`GET /api/doctors/:id?include=external&q=ibuprofen`
 
-Invalid filter or sorting parameters return HTTP 400.
+The external API handles invalid input, missing medicine, external server errors and timeout errors.
 
-## Business Rule
+The medicine information is for informational purposes only.
 
-Each doctor must have a unique room.
+## Postman Testing
 
-Room numbers are checked in the service layer when creating or updating a doctor.
+The postman folder contains the Postman Collection and Environment.
 
-If the room is already assigned to another doctor, the service throws a ROOM_CONFLICT error. The centralized error handler converts it into an HTTP 409 Conflict response.
+The collection includes 24 requests with automatic tests for CRUD operations, appointments, reports, external API and negative cases.
 
-## Custom Middleware
+Import both JSON files into Postman and select the Clinic Local environment.
 
-| Middleware | Responsibility |
-|---|---|
-| logger.js | Logs HTTP method, URL, status and response time |
-| validate.js | Validates input using a reusable schema |
-| load-doctor.js | Loads a doctor by ID or returns a 404 error |
-| not-found.js | Handles unknown routes |
-| error-handler.js | Handles errors and returns HTML or JSON responses |
+Run folders 01–05 in order using a seeded database. The appointment booking test creates a persistent test record.
 
-## Security and Validation
+Folder 06 requires separate server configurations:
 
-- Input validation is implemented on both the client and server.
-- The same validation schema is used for creating and updating doctors.
-- EJS escaped output is used to display user-provided data.
-- Invalid forms display error messages and preserve submitted values.
-- Successful CRUD operations use the Post/Redirect/Get pattern.
-- Internal server errors do not expose stack traces to users.
+- For 502, temporarily set OPENFDA_BASE_URL to http://127.0.0.1:1 and restart the server.
+- For 504, use a local test server that responds after 10 seconds and restart the application with its URL.
 
-An XSS test was performed using a script tag as a doctor's name. The input was displayed as text instead of being executed.
+Restore the original openFDA URL after testing.
 
-## Testing
+All 24 requests were tested successfully using the appropriate server configurations.
 
-Run the original BMI unit tests:
+## AI Usage
 
-```bash
-npm test
-```
-
-Example API requests:
-
-```bash
-curl http://localhost:3000/api/doctors
-
-curl "http://localhost:3000/api/doctors?sort=experienceYears&order=desc"
-
-curl "http://localhost:3000/api/calculate?weight=70&height=175&age=20"
-
-curl -i http://localhost:3000/api/doctors/invalid-id
-
-curl -i "http://localhost:3000/api/doctors?sort=invalid"
-```
-
-Manual testing covers:
-
-- Doctor CRUD operations
-- Search, filtering and sorting
-- Input validation
-- Duplicate room conflict
-- JSON API responses
-- BMI calculation
-- 404 error handling
-- XSS protection in rendered views
-
-## Decisions
-
-I used Express Router to separate application endpoints into independent modules. I separated controllers, services and repositories to make the application easier to maintain. JSON file storage was retained so that the repository can later be replaced with a database. I used a reusable validation middleware to avoid duplicating validation logic. EJS was selected to generate dynamic HTML pages on the server.
-
-## Assignment 2 Screenshots
-
-### Doctor List
-
-![Doctor List](screenshots/a2/doctors-list.png)
-
-### Search, Filter and Sort
-
-![Search and Filter](screenshots/a2/doctors-filter.png)
-
-### Server-Side Validation Errors
-
-![Validation Errors](screenshots/a2/validation-errors.png)
-
-### Doctor Details
-
-![Doctor Details](screenshots/a2/doctor-details.png)
-
-### 404 Error Page
-
-![404 Error](screenshots/a2/error-404.png)
-
-### XSS Security Test
-
-![XSS Test](screenshots/a2/xss-test.png)
-
-## Assignment 1
-
-The original BMI calculator was developed using native Node.js without Express.
-
-It included BMI calculation, input validation, calculation history and seven unit tests.
-
-The original implementation is available under the Git tag `a1-final`.
-
-The BMI calculation logic and original unit tests are preserved in Assignment 2.
-
-The calculation history feature is available in the original Assignment 1 version.
+Information about AI assistance is provided in AI_USAGE.md.
