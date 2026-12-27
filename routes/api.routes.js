@@ -5,6 +5,7 @@ const validate = require('../middlewares/validate');
 const doctorSchema = require('../models/doctor.schema');
 const appointmentsController = require('../controllers/appointments.controller');
 const appointmentSchema = require('../models/appointment.schema');
+const reportsController = require('../controllers/reports.controller');
 
 const router = express.Router();
 
@@ -35,6 +36,10 @@ router.get('/doctors/:id/appointments',
 router.post('/doctors/:id/appointments',
     validate(appointmentSchema),
     appointmentsController.createAppointmentApi
+);
+
+router.get('/reports/doctor-statistics',
+    reportsController.doctorStatistics
 );
 
 router.get('/calculate', calculatorController.calculate);
