@@ -1,5 +1,6 @@
 const doctorsService = require('../services/doctors.service');
 const { SPECIALTIES, WEEKDAYS } = require('../lib/doctor-constants');
+const openfdaClient = require('../services/openfda.client');
 
 async function listDoctors(req, res) {
     if (req.baseUrl === '/api') {
@@ -144,6 +145,12 @@ async function showDoctorApi(req, res) {
         const error = new Error('Doctor not found.');
         error.status = 404;
         throw error;
+    }
+
+    if (req.query.include === 'external') {
+        doctor.drugInfo = await openfdaClient.getDrugInfo(
+            req.query.q
+        );
     }
 
     res.status(200).json(doctor);

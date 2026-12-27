@@ -1,0 +1,47 @@
+<%- include('partials/header') %>
+
+<main>
+    <h1>Prescription - Drug Information</h1>
+
+    <p>Search for medicine information using openFDA.</p>
+
+    <form action="/prescription" method="GET">
+        <label for="q">Medicine name:</label>
+
+        <input
+            type="text"
+            id="q"
+            name="q"
+            value="<%= q %>"
+            placeholder="e.g. ibuprofen"
+            required
+        >
+
+        <button type="submit">Search</button>
+    </form>
+
+    <% if (error) { %>
+        <p class="error"><%= error %></p>
+    <% } %>
+
+    <% if (drug) { %>
+        <section>
+            <h2><%= drug.genericName %></h2>
+
+            <p>Brand name: <%= drug.brandName || 'N/A' %></p>
+            <p>Manufacturer: <%= drug.manufacturer || 'N/A' %></p>
+            <p>Route: <%= drug.route.join(', ') || 'N/A' %></p>
+            <p>Product type: <%= drug.productType || 'N/A' %></p>
+            <p>Matching labels: <%= drug.matchingLabels ?? 'N/A' %></p>
+            <p>Route count: <%= drug.routeCount %></p>
+            <p>Source: <%= drug.source %></p>
+        </section>
+    <% } %>
+
+    <p>
+        For informational purposes only.
+        Not medical advice.
+    </p>
+</main>
+
+<%- include('partials/footer') %>

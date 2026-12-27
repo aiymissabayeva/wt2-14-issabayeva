@@ -49,16 +49,18 @@ function errorHandler(err, req, res, next) {
         console.error(err);
     }
 
-    if (status >= 500) {
-        message = 'Internal server error.';
-    }
+    if (status >= 500 && status !== 502 && status !== 504) {
+    message = 'Internal server error.';
+}
 
     const errorNames = {
         400: 'ValidationError',
         404: 'NotFound',
         409: 'Conflict',
         413: 'PayloadTooLarge',
-        500: 'InternalServerError'
+        500: 'InternalServerError',
+        502: 'BadGateway',
+        504: 'GatewayTimeout'
     };
 
     if (req.originalUrl.split('?')[0].startsWith('/api/')) {

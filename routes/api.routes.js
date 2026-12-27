@@ -6,6 +6,7 @@ const doctorSchema = require('../models/doctor.schema');
 const appointmentsController = require('../controllers/appointments.controller');
 const appointmentSchema = require('../models/appointment.schema');
 const reportsController = require('../controllers/reports.controller');
+const externalController = require('../controllers/external.controller');
 
 const router = express.Router();
 
@@ -40,6 +41,10 @@ router.post('/doctors/:id/appointments',
 
 router.get('/reports/doctor-statistics',
     reportsController.doctorStatistics
+);
+
+router.get('/external/drugs',
+    externalController.getDrugInfo
 );
 
 router.get('/calculate', calculatorController.calculate);
