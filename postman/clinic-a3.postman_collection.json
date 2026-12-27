@@ -1,0 +1,675 @@
+{
+  "info": {
+    "name": "Assignment 3 - Clinic Appointments (Tests)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run folders 01\u201305 in order with seeded local database. Folder 06 requires separate server configuration. Booking creates a persistent test record."
+  },
+  "variable": [
+    {
+      "key": "seedDoctorId",
+      "value": ""
+    },
+    {
+      "key": "patientId",
+      "value": ""
+    },
+    {
+      "key": "createdDoctorId",
+      "value": ""
+    },
+    {
+      "key": "testRoom",
+      "value": ""
+    },
+    {
+      "key": "bookingTime",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Doctors CRUD",
+      "item": [
+        {
+          "name": "List doctors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors?limit=50",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Pagination shape\", () => { const b=pm.response.json(); pm.expect(b.data).to.be.an(\"array\"); pm.expect(b.meta.total).to.be.a(\"number\"); });",
+                  "const seed=pm.response.json().data.find(d=>d.room==='101'); if(seed) pm.collectionVariables.set('seedDoctorId',seed.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get seeded doctor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors/{{seedDoctorId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Doctor shape\", () => { const b=pm.response.json(); pm.expect(b.id).to.be.a(\"string\"); pm.expect(b.fullName).to.be.a(\"string\"); });",
+                  "pm.test(\"Appointments array\", () => pm.expect(pm.response.json().appointments).to.be.an(\"array\"));",
+                  "const ap=pm.response.json().appointments[0]; if(ap) pm.collectionVariables.set(\"patientId\",ap.patientId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create doctor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/doctors",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Test Doctor\",\n  \"specialty\": \"Cardiology\",\n  \"experienceYears\": 5,\n  \"room\": \"{{testRoom}}\",\n  \"workingDays\": [\n    \"Monday\",\n    \"Wednesday\"\n  ],\n  \"slotMinutes\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"testRoom\", \"T\"+Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Doctor shape\", () => { const b=pm.response.json(); pm.expect(b.id).to.be.a(\"string\"); pm.expect(b.fullName).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"createdDoctorId\",pm.response.json().id);",
+                  "pm.test(\"Location header\",()=>pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/doctors/\"+pm.response.json().id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate room",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/doctors",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Test Doctor\",\n  \"specialty\": \"Cardiology\",\n  \"experienceYears\": 5,\n  \"room\": \"{{testRoom}}\",\n  \"workingDays\": [\n    \"Monday\",\n    \"Wednesday\"\n  ],\n  \"slotMinutes\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error response\", function () { const b = pm.response.json(); pm.expect(b.error).to.be.a(\"string\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update doctor",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/doctors/{{createdDoctorId}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Test Doctor\",\n  \"specialty\": \"Cardiology\",\n  \"experienceYears\": 7,\n  \"room\": \"{{testRoom}}\",\n  \"workingDays\": [\n    \"Monday\",\n    \"Wednesday\"\n  ],\n  \"slotMinutes\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Doctor shape\", () => { const b=pm.response.json(); pm.expect(b.id).to.be.a(\"string\"); pm.expect(b.fullName).to.be.a(\"string\"); });",
+                  "pm.test(\"Updated experience\",()=>pm.expect(pm.response.json().experienceYears).to.eql(7));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete doctor",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors/{{createdDoctorId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Empty body\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deleted doctor not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors/{{createdDoctorId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error response\", function () { const b = pm.response.json(); pm.expect(b.error).to.be.a(\"string\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Appointments",
+      "item": [
+        {
+          "name": "List appointments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors/{{seedDoctorId}}/appointments",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Array response\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Book appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/doctors/{{seedDoctorId}}/appointments",
+            "description": "Creates a persistent test appointment in the local database.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"startsAt\": \"{{bookingTime}}\",\n  \"status\": \"scheduled\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"bookingTime\",new Date(Date.now()+86400000*30).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Appointment shape\",()=>{const b=pm.response.json();pm.expect(b.id).to.be.a(\"string\");pm.expect(b.status).to.eql(\"scheduled\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/doctors/{{seedDoctorId}}/appointments",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"startsAt\": \"{{bookingTime}}\",\n  \"status\": \"scheduled\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error response\", function () { const b = pm.response.json(); pm.expect(b.error).to.be.a(\"string\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Reports",
+      "item": [
+        {
+          "name": "Doctor statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports/doctor-statistics",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Array response\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+                  "pm.test(\"Report shape\",()=>{const b=pm.response.json();pm.expect(b[0].totalAppointments).to.be.a(\"number\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtered statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports/doctor-statistics?from=2026-12-21&to=2027-01-01",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Array response\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - External API",
+      "item": [
+        {
+          "name": "Drug lookup",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/external/drugs?q=ibuprofen",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Drug shape\",()=>{const b=pm.response.json();pm.expect(b.source).to.eql(\"openFDA\");pm.expect(b.routeCount).to.be.a(\"number\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enriched doctor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors/{{seedDoctorId}}?include=external&q=ibuprofen",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Doctor shape\", () => { const b=pm.response.json(); pm.expect(b.id).to.be.a(\"string\"); pm.expect(b.fullName).to.be.a(\"string\"); });",
+                  "pm.test(\"Enrichment\",()=>pm.expect(pm.response.json().drugInfo.source).to.eql(\"openFDA\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Negative Tests",
+      "item": [
+        {
+          "name": "Invalid doctor body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/doctors",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error response\", function () { const b = pm.response.json(); pm.expect(b.error).to.be.a(\"string\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid UUID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors/abc",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error response\", function () { const b = pm.response.json(); pm.expect(b.error).to.be.a(\"string\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown doctor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors/00000000-0000-0000-0000-000000000000",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error response\", function () { const b = pm.response.json(); pm.expect(b.error).to.be.a(\"string\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Referenced doctor delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors/{{seedDoctorId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error response\", function () { const b = pm.response.json(); pm.expect(b.error).to.be.a(\"string\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors?page=0",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error response\", function () { const b = pm.response.json(); pm.expect(b.error).to.be.a(\"string\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid report date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports/doctor-statistics?from=abc",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error response\", function () { const b = pm.response.json(); pm.expect(b.error).to.be.a(\"string\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing medicine",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/external/drugs",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error response\", function () { const b = pm.response.json(); pm.expect(b.error).to.be.a(\"string\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown medicine",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/external/drugs?q=zzzzunknownmedicinezzzz",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error response\", function () { const b = pm.response.json(); pm.expect(b.error).to.be.a(\"string\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Upstream failures (manual)",
+      "item": [
+        {
+          "name": "Bad gateway",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/external/drugs?q=ibuprofen",
+            "description": "Run separately: set server OPENFDA_BASE_URL=http://127.0.0.1:1 and restart server."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 502\", function () { pm.response.to.have.status(502); });",
+                  "pm.test(\"Error response\", function () { const b = pm.response.json(); pm.expect(b.error).to.be.a(\"string\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Gateway timeout",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/external/drugs?q=ibuprofen",
+            "description": "Run separately: start a mock HTTP server on port 3001 delaying response 10 seconds; set server OPENFDA_BASE_URL=http://localhost:3001 and restart. Restore real URL afterward."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 504\", function () { pm.response.to.have.status(504); });",
+                  "pm.test(\"Error response\", function () { const b = pm.response.json(); pm.expect(b.error).to.be.a(\"string\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

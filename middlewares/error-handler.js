@@ -23,6 +23,7 @@ function errorHandler(err, req, res, next) {
             }
             break;
 
+        case '23001':
         case '23503':
             if (req.method === 'DELETE' ||
                 req.path.endsWith('/delete')) {
